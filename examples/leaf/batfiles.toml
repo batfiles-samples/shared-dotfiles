@@ -1,0 +1,53 @@
+# A small repository of your own that includes shared-dotfiles three times, each
+# into its own directory, so the results can be compared. Yours would include it
+# once.
+
+[vars]
+# Every inclusion can read this repository's variables, this one included. Keep
+# private values out of them.
+SHARED_URL = "https://github.com/batfiles-samples/shared-dotfiles.git"
+
+# No permissions: this repository's files are used, but it cannot read the
+# environment or run anything. Start here.
+#
+# A sync follows the default branch. Set `ref` to a commit to review updates
+# before you take them.
+[remotes.shared]
+type = "git"
+url = "${SHARED_URL}"
+
+# The same repository with every permission. Give one only to a repository
+# whose owners you trust with your account.
+[remotes.trusted]
+type = "git"
+url = "${SHARED_URL}"
+allow-env-templates = true
+allow-dynamic-vars = true
+allow-commands = true
+
+# Everything the shared repository has. What needs a permission is skipped.
+[[actions]]
+type = "include-remote"
+id = "plain"
+remote = "shared"
+vars = { DEMO_DIR = "~/.config/shared-dotfiles-demo/plain" }
+
+# Two of its groups, with another profile. FAVORITE_EDITOR is worked out here
+# and handed over, so this one value needs no permission.
+[[actions]]
+type = "include-remote"
+id = "work"
+remote = "shared"
+install-groups = ["shell", "editor"]
+
+[actions.vars]
+DEMO_DIR = "~/.config/shared-dotfiles-demo/work"
+PROFILE = "work"
+FAVORITE_EDITOR = "${env.EDITOR}"
+
+# Everything, with permission.
+[[actions]]
+type = "include-remote"
+id = "trusted"
+remote = "trusted"
+vars = { DEMO_DIR = "~/.config/shared-dotfiles-demo/trusted" }

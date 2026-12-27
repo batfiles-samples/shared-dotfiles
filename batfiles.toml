@@ -1,0 +1,70 @@
+# Dotfiles that a team or a household shares. Use them on their own, or include
+# them from a repository of your own, as examples/leaf does.
+#
+# Everything installs under ~/.config/shared-dotfiles-demo, a directory no real
+# program reads.
+#
+# A repository that includes this one decides what it may do. Three of the
+# variables and actions below need a permission, set on the remote. Without it,
+# each is skipped and the rest still installs.
+
+[vars]
+# An including repository or a machine can point this somewhere else.
+DEMO_DIR = "~/.config/shared-dotfiles-demo"
+
+# Meant to be overridden, by each inclusion or on each machine.
+PROFILE = "personal"
+
+# Reads the environment. Included, this needs `allow-env-templates`: a template
+# can put what it reads in a URL, and so send it somewhere.
+FAVORITE_EDITOR = "${env.EDITOR}"
+
+# Runs a command. Included, this needs `allow-dynamic-vars`.
+GIT_VERSION = { command = ["git", "--version"] }
+
+# A link to the shared file, so an update arrives with the next sync.
+[[actions]]
+type = "symlink"
+id = "aliases"
+group = "shell"
+source = "shell/aliases.sh"
+dest = "${DEMO_DIR}/aliases.sh"
+
+# Generated, because it depends on PROFILE. "always" keeps it current.
+[[actions]]
+type = "template"
+id = "prompt"
+group = "shell"
+source = "shell/prompt.sh.tmpl"
+dest = "${DEMO_DIR}/prompt.sh"
+trigger = "always"
+
+# Skipped where FAVORITE_EDITOR is empty or, without the permission, has no
+# value.
+[[actions]]
+type = "template"
+id = "editor"
+group = "editor"
+source = "editor/editor.sh.tmpl"
+dest = "${DEMO_DIR}/editor.sh"
+trigger = "always"
+when = "FAVORITE_EDITOR != ''"
+
+# Skipped where GIT_VERSION has no value.
+[[actions]]
+type = "template"
+id = "about"
+group = "about"
+source = "about/about.txt.tmpl"
+dest = "${DEMO_DIR}/about.txt"
+trigger = "always"
+when = "GIT_VERSION != ''"
+
+# Included, this needs `allow-commands`. Runs until it has succeeded once, and
+# then whenever the prompt changes.
+[[actions]]
+type = "run"
+id = "reload"
+group = "reload"
+command = "echo The shared prompt changed. Open a new shell."
+trigger = { after = "prompt" }
